@@ -57,7 +57,7 @@ class BenchController {
   }
 
   static Future<dynamic> item(DoxRequest req, int id) async {
-    final List<Map<String, dynamic>> rows = await QueryBuilder.query(
+    List<Map<String, dynamic>> rows = await QueryBuilder.query(
       sqlItem,
       substitutionValues: <String, dynamic>{'id': id},
     );
@@ -65,8 +65,8 @@ class BenchController {
   }
 
   static Future<dynamic> list(DoxRequest req) async {
-    final int limit = _clamp(req.integer('limit', 20), 1, 200);
-    final int offset = _max(req.integer('offset', 0), 0);
+    int limit = _clamp(req.integer('limit', 20), 1, 200);
+    int offset = _max(req.integer('offset'), 0);
     return QueryBuilder.query(
       sqlList,
       substitutionValues: <String, dynamic>{'limit': limit, 'offset': offset},
@@ -74,8 +74,8 @@ class BenchController {
   }
 
   static Future<dynamic> search(DoxRequest req) async {
-    final String q = (req.query['q'] ?? '').toString();
-    final int limit = _clamp(req.integer('limit', 20), 1, 200);
+    String q = (req.query['q'] ?? '').toString();
+    int limit = _clamp(req.integer('limit', 20), 1, 200);
     return QueryBuilder.query(
       sqlSearch,
       substitutionValues: <String, dynamic>{'q': q, 'limit': limit},
@@ -83,7 +83,7 @@ class BenchController {
   }
 
   static Future<dynamic> detail(DoxRequest req, int id) async {
-    final List<Map<String, dynamic>> rows = await QueryBuilder.query(
+    List<Map<String, dynamic>> rows = await QueryBuilder.query(
       sqlDetail,
       substitutionValues: <String, dynamic>{'id': id},
     );
@@ -91,7 +91,7 @@ class BenchController {
   }
 
   static Future<dynamic> byCategory(DoxRequest req, int id) async {
-    final int limit = _clamp(req.integer('limit', 50), 1, 200);
+    int limit = _clamp(req.integer('limit', 50), 1, 200);
     return QueryBuilder.query(
       sqlByCategory,
       substitutionValues: <String, dynamic>{
@@ -106,8 +106,8 @@ class BenchController {
   }
 
   static Future<DoxResponse> create(DoxRequest req) async {
-    final Map<String, dynamic> body = req.body;
-    final List<Map<String, dynamic>> rows = await QueryBuilder.query(
+    Map<String, dynamic> body = req.body;
+    List<Map<String, dynamic>> rows = await QueryBuilder.query(
       sqlInsert,
       substitutionValues: <String, dynamic>{
         'category_id': body['category_id'],

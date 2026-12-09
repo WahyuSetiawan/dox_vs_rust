@@ -57,11 +57,13 @@ init() {
 CREATE ROLE bench LOGIN PASSWORD 'bench' SUPERUSER;
 SQL
   createdb -O bench "$BENCH_DB"
+  psql -d "$BENCH_DB" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pg_stat_statements;" >/dev/null
   echo "initialized $PGDATA (db: $BENCH_DB, user: bench/bench)"
 }
 
 seed() {
   start
+  psql -d "$BENCH_DB" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pg_stat_statements;" >/dev/null
   psql -d "$BENCH_DB" -v ON_ERROR_STOP=1 -f "$ROOT/db/schema.sql"
   psql -d "$BENCH_DB" -v ON_ERROR_STOP=1 -f "$ROOT/db/seed.sql"
 }

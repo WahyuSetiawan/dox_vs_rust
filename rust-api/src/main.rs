@@ -10,7 +10,7 @@ use axum::{
     extract::{Path, Query, State},
     http::StatusCode,
     response::{IntoResponse, Response},
-    routing::{get, post},
+    routing::get,
     Json, Router,
 };
 use serde::{Deserialize, Serialize};
@@ -176,7 +176,7 @@ async fn item(
 
     match row {
         Some(item) => Ok(Json(json!(item))),
-        None => Err(AppError("not found".into())),
+        None => Ok(Json(json!({}))),
     }
 }
 
@@ -215,7 +215,7 @@ async fn detail(
 
     match row {
         Some(item) => Ok(Json(json!(item))),
-        None => Err(AppError("not found".into())),
+        None => Ok(Json(json!({}))),
     }
 }
 
