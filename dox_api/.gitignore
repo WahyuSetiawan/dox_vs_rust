@@ -1,0 +1,14 @@
+.dart_tool/
+.DS_Store
+.env
+.env.*
+!.env.example
+bin/server
+storage/cache
+storage/app/
+build/
+*.sqlite
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite.lock

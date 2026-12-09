@@ -1,0 +1,22 @@
+# local database cluster / sockets
+.pgdata/
+.pgsock/
+.pgdata.log
+
+# benchmark output
+results/*.json
+results/*.log
+results/*.md
+
+# rust
+rust-api/target/
+
+# dart
+dox_api/.dart_tool/
+dox_api/.packages
+dox_api/build/
+dox_api/storage/
+
+# misc
+*.log
+.DS_Store
