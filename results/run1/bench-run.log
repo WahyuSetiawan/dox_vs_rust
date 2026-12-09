@@ -1,0 +1,90 @@
+warning: Git tree '/mnt/entertaiments/pekerjaan/dox_vs_rust' is dirty
+
+  dox (dart) vs rust — postgres benchmark
+  ---------------------------------------
+  db:    scripts/db.sh init|start|seed|status|stop|reset
+  bench: scripts/bench.sh            (all scenarios, both servers)
+  one:   scripts/bench.sh read_by_id (single scenario)
+
+  dart   Dart SDK version: 3.14.1 (stable) (Mon
+  rust   rustc 1.99.1 (58cf8f9c3 2026-10-13) (built from a source tarball)
+  pg     postgres (PostgreSQL) 16.16
+  k6     k6 v2.4.0 (commit/devel, go1.27.4, linux/amd64)
+
+
+>> sanity: comparing /items/1 JSON from both servers
+   ok
+
+=== rust (http://127.0.0.1:18080) — workers=4 pool=16 duration=30s ===
+rust read_by_id   rps=  300.02 p50=  0.253ms p95=  0.399ms p99=  0.652ms fail=0% dropped=0
+rust list         rps=  150.03 p50=  0.762ms p95=  1.149ms p99=  1.473ms fail=0% dropped=0
+rust search       rps=   80.02 p50=  2.865ms p95=  5.304ms p99= 20.294ms fail=0% dropped=0
+rust detail       rps=  120.03 p50=  0.434ms p95=  0.552ms p99=   0.67ms fail=0% dropped=0
+rust by_category  rps=  120.03 p50=  0.536ms p95=  0.677ms p99=  0.807ms fail=0% dropped=0
+rust aggregate    rps=   10.02 p50= 26.072ms p95= 27.578ms p99= 29.124ms fail=0% dropped=0
+rust write        rps=   60.03 p50=  0.513ms p95=  0.656ms p99=  0.826ms fail=0% dropped=0
+rust mixed        rps=  250.02 p50=  0.377ms p95=   3.64ms p99= 26.041ms fail=0% dropped=0
+
+=== dox (http://127.0.0.1:18081) — workers=4 pool=16 duration=30s ===
+dox  read_by_id   rps=  300.03 p50=  0.264ms p95=  0.384ms p99=  0.549ms fail=0% dropped=0
+dox  list         rps=  149.99 p50=   0.75ms p95=  1.227ms p99=  1.993ms fail=0% dropped=0
+dox  search       rps=      80 p50=  3.485ms p95=  5.393ms p99= 20.008ms fail=0% dropped=0
+dox  detail       rps=  120.03 p50=  0.477ms p95=  0.651ms p99=   0.83ms fail=0% dropped=0
+dox  by_category  rps=  120.03 p50=  0.483ms p95=  0.744ms p99=  0.894ms fail=0% dropped=0
+dox  aggregate    rps=   10.02 p50= 26.025ms p95=  50.38ms p99= 88.712ms fail=0% dropped=0
+dox  write        rps=   60.03 p50=  0.546ms p95=  0.767ms p99=  1.298ms fail=0% dropped=0
+dox  mixed        rps=  249.99 p50=  0.466ms p95=  4.495ms p99= 26.413ms fail=0% dropped=0
+# Dox (Dart) vs Rust — Postgres query benchmark
+
+Generated: 2026-12-09T12:38:58+07:00  
+Host: 16 vCPU · Linux 6.18.56  
+Workers/isolates: 4 · pool: 16 connections per server  
+Scenario duration: 30s per endpoint  
+
+Toolchain: Dart SDK version: 3.14.1 (stable) (Mon Nov 30 19:11:24 2026 +0000) on "linux_x64" · rustc 1.99.1 (58cf8f9c3 2026-10-13) (built from a source tarball) · psql (PostgreSQL) 16.16
+
+Both servers: same schema, same 200 000 rows, same SQL, same pool size,
+same worker count, one server running at a time. Dox is AOT-compiled
+(`dart build cli`), Rust is `cargo build --release`.
+
+## HTTP end-to-end (k6, constant arrival rate)
+
+| scenario | Rust rps | Dox rps | rps dox/rust | Rust p50 | Dox p50 | p50 dox/rust | Rust p95 | Dox p95 | Rust p99 | Dox p99 | fail r/d |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| read_by_id | 300.02 | 300.03 | 1.00x | 0.25 ms | 0.26 ms | 1.04x | 0.40 ms | 0.38 ms | 0.65 ms | 0.55 ms | 0% / 0% |
+| list | 150.03 | 149.99 | 1.00x | 0.76 ms | 0.75 ms | 0.98x | 1.15 ms | 1.23 ms | 1.47 ms | 1.99 ms | 0% / 0% |
+| search | 80.02 | 80.00 | 1.00x | 2.87 ms | 3.48 ms | 1.22x | 5.30 ms | 5.39 ms | 20.29 ms | 20.01 ms | 0% / 0% |
+| detail | 120.03 | 120.03 | 1.00x | 0.43 ms | 0.48 ms | 1.10x | 0.55 ms | 0.65 ms | 0.67 ms | 0.83 ms | 0% / 0% |
+| by_category | 120.03 | 120.03 | 1.00x | 0.54 ms | 0.48 ms | 0.90x | 0.68 ms | 0.74 ms | 0.81 ms | 0.89 ms | 0% / 0% |
+| aggregate | 10.02 | 10.02 | 1.00x | 26.07 ms | 26.02 ms | 1.00x | 27.58 ms | 50.38 ms | 29.12 ms | 88.71 ms | 0% / 0% |
+| write | 60.03 | 60.03 | 1.00x | 0.51 ms | 0.55 ms | 1.06x | 0.66 ms | 0.77 ms | 0.83 ms | 1.30 ms | 0% / 0% |
+| mixed | 250.02 | 249.99 | 1.00x | 0.38 ms | 0.47 ms | 1.24x | 3.64 ms | 4.50 ms | 26.04 ms | 26.41 ms | 0% / 0% |
+
+## Database side (pg_stat_statements, per scenario run)
+
+Mean execution time of the most-called statement in each run — this is
+the time Postgres spent on the query itself, without HTTP/Dart/Rust overhead.
+
+| scenario | Rust mean | Dox mean | mean dox/rust | Rust calls | Dox calls | statement (Rust) |
+|---|---:|---:|---:|---:|---:|---|
+| read_by_id | 0.02 ms | 0.01 ms | 0.78x | 9001 | 9001 | `SELECT id, category_id, title, slug, score, views, status FROM items WHE` |
+| list | 0.38 ms | 0.39 ms | 1.04x | 4501 | 4500 | `SELECT id, category_id, title, slug, score, views, status FROM items ORD` |
+| search | 3.09 ms | 3.60 ms | 1.16x | 2401 | 2400 | `SELECT id, category_id, title, slug, score, views, status FROM items WHE` |
+| detail | 0.09 ms | 0.10 ms | 1.01x | 3601 | 3601 | `SELECT i.id, i.category_id, i.title, i.slug, i.score, i.views, i.status,` |
+| by_category | 0.07 ms | 0.06 ms | 0.86x | 3601 | 3601 | `SELECT id, category_id, title, slug, score, views, status FROM items WHE` |
+| aggregate | 25.61 ms | 30.01 ms | 1.17x | 301 | 301 | `SELECT i.category_id, c.name AS category, count(*) AS total, avg(i.score` |
+| write | 0.11 ms | 0.10 ms | 0.94x | 1801 | 1801 | `INSERT INTO items (category_id, title, slug, body, score, status) VALUES` |
+| mixed | 0.02 ms | 0.02 ms | 1.19x | 3055 | 3001 | `SELECT id, category_id, title, slug, score, views, status FROM items WHE` |
+
+## How to read the ratios
+
+- **Latency ratio** below 1.00x means Dox was faster, above 1.00x means Rust was faster.
+- Layer split: compare the HTTP table with the database table. If the DB means are
+  close but the HTTP p50s differ, the gap is in the framework/runtime, not in Postgres.
+- `rps` is the delivered rate of a constant-arrival-rate test. If `dropped` was
+  non-zero (see the per-run JSON), raise `MAX_VUS` or lower the target rate.
+
+
+per-run JSON: results/<server>-<scenario>.json
+db snapshots: results/pg-<server>-<scenario>.json
+report:       results/comparison.md

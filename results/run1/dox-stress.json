@@ -1,0 +1,19 @@
+{
+  "scenario": "stress",
+  "server": "dox",
+  "base_url": "http://127.0.0.1:18081",
+  "worker_count": 4,
+  "duration": "30s",
+  "target_rate": null,
+  "iterations": 205523,
+  "rps": 3423.83,
+  "failed_rate_pct": 0,
+  "dropped_iterations": 0,
+  "avg_ms": 27.966,
+  "p50_ms": 6.423,
+  "p90_ms": 87.02,
+  "p95_ms": 190.767,
+  "p99_ms": 278.49,
+  "max_ms": 797.479,
+  "vus_max": 128
+}

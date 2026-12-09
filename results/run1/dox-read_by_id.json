@@ -1,0 +1,19 @@
+{
+  "scenario": "read_by_id",
+  "server": "dox",
+  "base_url": "http://127.0.0.1:18081",
+  "worker_count": 4,
+  "duration": "30s",
+  "target_rate": null,
+  "iterations": 9001,
+  "rps": 300.03,
+  "failed_rate_pct": 0,
+  "dropped_iterations": 0,
+  "avg_ms": 0.278,
+  "p50_ms": 0.264,
+  "p90_ms": 0.334,
+  "p95_ms": 0.384,
+  "p99_ms": 0.549,
+  "max_ms": 13.575,
+  "vus_max": 50
+}

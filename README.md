@@ -95,7 +95,9 @@ PASSES=2 scripts/bench.sh
 Output mentah:
 - `results/<server>-<scenario>.json` — rps, p50/p90/p95/p99, fail, dropped
 - `results/pg-<server>-<scenario>.json` — snapshot `pg_stat_statements`
-- `results/comparison.md` — tabel gabungan
+- `results/comparison.md` — tabel gabungan run terbaru
+- `results/run1/` — hasil run pertama (pembanding repeatability)
+- `results/bench-run*.log` — log console tiap run
 
 ---
 
@@ -145,80 +147,92 @@ dan dataset yang tidak muat di RAM.
 
 ## 6. Hasil
 
-Lingkungan: 16 vCPU, Linux 6.18.56, PostgreSQL 16.16, Dart 3.14.1, Rust 1.99.1.
-4 worker/isolate, pool 16, 30 detik per skenario, data 200.000 baris.
-Dijalankan 2026-12-09.
+Dijalankan dua kali pada mesin yang sama. Sebelum run 2, database di-reset
+(`scripts/db.sh reset`) supaya kembali tepat 200.000 baris — jadi kedua run
+mulai dari dataset dan kondisi cache yang sama.
 
-### 6.1 HTTP end-to-end (k6, constant arrival rate)
+### 6.1 Run 2 (terbaru) — HTTP end-to-end
 
 | scenario | Rust rps | Dox rps | Rust p50 | Dox p50 | p50 dox/rust | Rust p95 | Dox p95 | Rust p99 | Dox p99 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| read_by_id | 300.02 | 300.03 | 0.25 ms | 0.26 ms | 1.04x | 0.40 ms | 0.38 ms | 0.65 ms | 0.55 ms |
-| list | 150.03 | 149.99 | 0.76 ms | 0.75 ms | 0.98x | 1.15 ms | 1.23 ms | 1.47 ms | 1.99 ms |
-| search | 80.02 | 80.00 | 2.87 ms | 3.48 ms | **1.22x** | 5.30 ms | 5.39 ms | 20.29 ms | 20.01 ms |
-| detail | 120.03 | 120.03 | 0.43 ms | 0.48 ms | **1.10x** | 0.55 ms | 0.65 ms | 0.67 ms | 0.83 ms |
-| by_category | 120.03 | 120.03 | 0.54 ms | 0.48 ms | **0.90x** | 0.68 ms | 0.74 ms | 0.81 ms | 0.89 ms |
-| aggregate | 10.02 | 10.02 | 26.07 ms | 26.02 ms | 1.00x | **27.58 ms** | **50.38 ms** | **29.12 ms** | **88.71 ms** |
-| write | 60.03 | 60.03 | 0.51 ms | 0.55 ms | 1.06x | 0.66 ms | 0.77 ms | 0.83 ms | 1.30 ms |
-| mixed | 250.02 | 249.99 | 0.38 ms | 0.47 ms | 1.24x | 3.64 ms | 4.50 ms | 26.04 ms | 26.41 ms |
+| read_by_id | 300.02 | 300.03 | 0.26 ms | 0.27 ms | 1.06x | 1.16 ms | 1.27 ms | 2.48 ms | 2.58 ms |
+| list | 150.02 | 150.02 | 0.84 ms | 0.80 ms | 0.95x | 2.40 ms | 2.51 ms | 3.88 ms | 3.96 ms |
+| search | 79.98 | 80.02 | 2.97 ms | 3.64 ms | **1.22x** | 7.74 ms | 8.22 ms | 22.18 ms | 21.70 ms |
+| detail | 120.02 | 120.03 | 0.48 ms | 0.47 ms | 0.99x | 1.48 ms | 1.43 ms | 2.80 ms | 2.92 ms |
+| by_category | 120.03 | 120.03 | 0.57 ms | 0.53 ms | **0.92x** | 1.60 ms | 1.79 ms | 3.12 ms | 3.00 ms |
+| aggregate | 10.02 | 10.00 | 26.35 ms | 27.40 ms | 1.04x | 33.17 ms | 34.54 ms | 37.02 ms | 36.53 ms |
+| write | 60.00 | 60.00 | 0.57 ms | 0.62 ms | 1.09x | 1.18 ms | 1.73 ms | 2.88 ms | 2.80 ms |
+| mixed | 250.02 | 250.00 | 0.43 ms | 0.43 ms | 1.00x | 4.06 ms | 4.88 ms | 26.96 ms | 27.34 ms |
 
-Tidak ada request gagal dan tidak ada `dropped_iterations` di semua skenario.
-Kolom `rps` sama karena memang target constant-rate; pembandingnya latency.
+Semua skenario fixed-rate: `fail=0%`, `dropped_iterations=0`.
 
-### 6.2 Sisi database (`pg_stat_statements`)
-
-Rata-rata waktu eksekusi statement yang paling sering dipanggil per skenario —
-ini waktu Postgres mengeksekusi query, tanpa overhead HTTP/Dart/Rust.
+### 6.2 Sisi database (run 2)
 
 | scenario | Rust mean | Dox mean | dox/rust | statement |
 |---|---:|---:|---:|---|
-| read_by_id | 0.02 ms | 0.01 ms | 0.78x | PK lookup |
-| list | 0.38 ms | 0.39 ms | 1.04x | list + offset |
-| search | 3.09 ms | 3.60 ms | 1.16x | ILIKE trigram |
-| detail | 0.09 ms | 0.10 ms | 1.01x | item + tags |
-| by_category | 0.07 ms | 0.06 ms | 0.86x | by category |
-| aggregate | 25.61 ms | 30.01 ms | 1.17x | GROUP BY 200k |
-| write | 0.11 ms | 0.10 ms | 0.94x | INSERT |
-| mixed | 0.02 ms | 0.02 ms | 1.19x | PK lookup |
+| read_by_id | 0.02 ms | 0.02 ms | 0.85x | PK lookup |
+| list | 0.45 ms | 0.44 ms | 0.98x | list + offset |
+| search | 3.25 ms | 3.82 ms | 1.18x | ILIKE trigram |
+| detail | 0.11 ms | 0.10 ms | 0.91x | item + tags |
+| by_category | 0.08 ms | 0.07 ms | 0.89x | by category |
+| aggregate | 27.30 ms | 28.11 ms | 1.03x | GROUP BY 200k |
+| write | 0.12 ms | 0.11 ms | 0.88x | INSERT |
+| mixed | 0.02 ms | 0.02 ms | 1.00x | PK lookup |
 
-Untuk query ringan, waktu DB praktis identik (0,01–0,1 ms). Pada query berat
-(search & aggregate), angka Dox ~16–17% lebih tinggi **walaupun SQL-nya sama** —
-kemungkinan besar karena isolate Dart + HTTP stack memakai lebih banyak CPU di
-mesin yang sama, sehingga Postgres sedikit kehilangan jatah CPU.
+### 6.3 Repeatability — p50 run 1 vs run 2 (ms)
 
-### 6.3 Throughput ceiling (`stress`, ramping VUs, mixed workload)
+| scenario | Rust #1 | Rust #2 | Dox #1 | Dox #2 | konsisten? |
+|---|---:|---:|---:|---:|---|
+| read_by_id | 0.25 | 0.26 | 0.26 | 0.27 | seri (±5%) |
+| list | 0.76 | 0.84 | 0.75 | 0.80 | seri (±5%) |
+| search | 2.87 | 2.97 | 3.48 | 3.64 | **Rust ~22% lebih cepat, konsisten** |
+| detail | 0.43 | 0.48 | 0.48 | 0.47 | seri (±5%) |
+| by_category | 0.54 | 0.57 | 0.48 | 0.53 | **Dox ~8–10% lebih cepat, konsisten** |
+| aggregate | 26.07 | 26.35 | 26.02 | 27.40 | seri (±4%) |
+| write | 0.51 | 0.57 | 0.55 | 0.62 | Rust ~6–9% lebih cepat |
+| mixed | 0.38 | 0.43 | 0.47 | 0.43 | seri (noise) |
 
-| | Rust | Dox |
-|---|---:|---:|
-| throughput | 3.468 rps | 3.424 rps |
-| p50 | 25.41 ms | **6.42 ms** |
-| p95 | **53.97 ms** | 190.77 ms |
-| p99 | **129.21 ms** | 278.49 ms |
+Yang **tidak** reproducible: di run 1 aggregate Dox punya tail jauh lebih
+besar (p95 50,4 ms / p99 88,7 ms vs Rust 27,6 / 29,1 ms). Di run 2 tail-nya
+setara (34,5 / 36,5 ms vs 33,2 / 37,0 ms). Jadi anomali tail aggregate run 1
+kemungkinan besar noise (GC/scheduling), bukan karakteristik tetap.
 
-Di titik jenuh, kapasitas keduanya sama (~3,4 ribu rps). Bentuk antreannya
-berbeda: Dox memberi median jauh lebih rendah (batching di native server),
-tetapi ekornya jauh lebih panjang. Angka ceiling ini bervariasi ±25% antar-run
-(Rust pernah 2.601 rps di run pertama), jadi jangan dibaca sebagai angka presisi.
+### 6.4 Throughput ceiling (`stress`, ramping VUs, mixed workload)
+
+| run | Rust rps | Dox rps | Rust p50 / p95 / p99 | Dox p50 / p95 / p99 |
+|---|---:|---:|---|---|
+| 1 | 3.467,65 | 3.423,83 | 25,4 / 54,0 / 129,2 ms | 6,4 / 190,8 / 278,5 ms |
+| 2 (ulang) | 3.427,77 | 2.721,14 | 25,0 / 57,5 / 131,2 ms | 6,9 / 170,0 / 262,6 ms |
+
+Rust stabil di ~3,4k rps. Dox bervariasi (2,7k–3,5k) tetapi konsisten
+memberi **median jauh lebih rendah** dan **tail jauh lebih panjang**.
+Angka ceiling ini sensitif terhadap scheduling; jangan dibaca sebagai
+kapasitas produksi.
 
 ---
 
 ## 7. Kesimpulan
 
-1. **Query database murni: seri.** Untuk lookup, list, detail, dan by-category,
-   Postgres menghabiskan 0,01–0,4 ms di kedua server. Dox memakai driver Rust,
-   jadi tidak ada perlambatan berarti dari sisi driver.
-2. **p50 pada beban tetap: Rust menang tipis di query yang lebih “CPU-heavy”.**
-   Search 2,87 vs 3,48 ms (Rust 22% lebih cepat), detail 10%, write 6%, mixed
-   24%. Dox menang tipis di by-category (0,90x). Selisih absolutnya sub-milidetik
-   sampai ~0,6 ms.
-3. **Tail latency: Rust lebih prediktabel.** Aggregate p95 27,6 vs 50,4 ms dan
-   p99 29,1 vs 88,7 ms. Di stress test, p99 Dox 278 ms vs Rust 129 ms.
-4. **Throughput puncak: seri** (~3,4k rps), dengan karakter antrean berbeda.
-5. **Kalau tujuannya “query DB secepat mungkin”**, keduanya sudah mentok di
-   Postgres/index, bukan di framework. Kalau butuh **tail latency yang stabil
-   dan konsumsi CPU efisien**, pilih Rust. Kalau butuh **produktivitas Dart**
-   dengan performa yang sudah setara dan tail yang masih bisa diterima, Dox
-   adalah pilihan yang sah — terutama karena bottleneck-nya bukan di driver.
+1. **Query database murni: seri.** Query ringan 0,01–0,1 ms di keduanya.
+   Pada search, Dox ~18% lebih tinggi (3,82 vs 3,25 ms); pada aggregate hanya
+   ~3% (28,1 vs 27,3 ms). Selisih search kemungkinan besar karena runtime
+   Dart/isolate memakai lebih banyak CPU di mesin yang sama, bukan karena SQL
+   atau driver — driver Postgres Dox sendiri adalah Rust (`tokio-postgres`).
+2. **p50 pada beban tetap:** satu-satunya selisih yang konsisten adalah
+   **search (Rust ~22% lebih cepat)** dan **by_category (Dox ~8–10% lebih
+   cepat)**. List, detail, aggregate, dan mixed berada dalam ±5% (noise).
+   Write: Rust ~6–9% lebih cepat.
+3. **Tail pada beban tetap: setara.** Setelah diulang, aggregate p95/p99
+   kedua server hampir sama. Anomali tail Dox di run 1 tidak muncul lagi.
+4. **Di titik jenuh: Rust lebih prediktabel.** Throughput Rust stabil ~3,4k
+   rps; Dox 2,7k–3,5k. Dox memberi median lebih rendah (6–7 ms vs 25 ms)
+   tetapi p95/p99 konsisten 2–3x lebih tinggi (170–191 ms vs 54–58 ms;
+   263–278 ms vs 129–131 ms).
+5. **Verdict:** untuk query DB saja, tidak ada pemenang berarti — keduanya
+   mentok di Postgres/index. Kalau butuh **kapasitas dan tail latency yang
+   stabil**, Rust/axum lebih aman. Kalau butuh **produktivitas Dart** dengan
+   performa setara pada beban normal, Dox layak — dengan catatan tail-nya
+   lebih berat saat server benar-benar jenuh.
 
 ---
 

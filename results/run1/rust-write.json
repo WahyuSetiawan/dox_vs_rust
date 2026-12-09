@@ -1,0 +1,19 @@
+{
+  "scenario": "write",
+  "server": "rust",
+  "base_url": "http://127.0.0.1:18080",
+  "worker_count": 4,
+  "duration": "30s",
+  "target_rate": null,
+  "iterations": 1801,
+  "rps": 60.03,
+  "failed_rate_pct": 0,
+  "dropped_iterations": 0,
+  "avg_ms": 0.526,
+  "p50_ms": 0.513,
+  "p90_ms": 0.611,
+  "p95_ms": 0.656,
+  "p99_ms": 0.826,
+  "max_ms": 5.195,
+  "vus_max": 50
+}

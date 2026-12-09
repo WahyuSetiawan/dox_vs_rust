@@ -1,1 +1,1 @@
-[{"query":"SELECT i.category_id, c.name AS category, count(*) AS total, avg(i.score)::float8 AS avg_score, sum(i.views)::bigint AS total_views FROM items i JOIN categories","calls":301,"total_ms":9031.81,"mean_ms":30.006,"stddev_ms":11.330,"rows":6020}]
+[{"query":"SELECT i.category_id, c.name AS category, count(*) AS total, avg(i.score)::float8 AS avg_score, sum(i.views)::bigint AS total_views FROM items i JOIN categories","calls":300,"total_ms":8433.01,"mean_ms":28.110,"stddev_ms":3.563,"rows":6000}]

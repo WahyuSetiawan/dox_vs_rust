@@ -1,0 +1,19 @@
+{
+  "scenario": "mixed",
+  "server": "dox",
+  "base_url": "http://127.0.0.1:18081",
+  "worker_count": 4,
+  "duration": "30s",
+  "target_rate": null,
+  "iterations": 7500,
+  "rps": 249.99,
+  "failed_rate_pct": 0,
+  "dropped_iterations": 0,
+  "avg_ms": 1.526,
+  "p50_ms": 0.466,
+  "p90_ms": 4.012,
+  "p95_ms": 4.495,
+  "p99_ms": 26.413,
+  "max_ms": 51.684,
+  "vus_max": 50
+}

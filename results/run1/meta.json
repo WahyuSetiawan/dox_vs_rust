@@ -1,0 +1,11 @@
+{
+  "when": "2026-12-09T12:42:41+07:00",
+  "workers": 4,
+  "pool": 16,
+  "duration": "30s",
+  "cpus": 16,
+  "kernel": "Linux 6.18.56",
+  "dart": "Dart SDK version: 3.14.1 (stable) (Mon Nov 30 19:11:24 2026 +0000) on \"linux_x64\"",
+  "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (built from a source tarball)",
+  "postgres": "psql (PostgreSQL) 16.16"
+}

@@ -1,1 +1,1 @@
-[{"query":"SELECT i.id, i.category_id, i.title, i.slug, i.score, i.views, i.status, c.name AS category, COALESCE((SELECT array_agg(t.name ORDER BY t.name) FROM item_tags i","calls":3601,"total_ms":339.23,"mean_ms":0.094,"stddev_ms":0.013,"rows":3601}]
+[{"query":"SELECT i.id, i.category_id, i.title, i.slug, i.score, i.views, i.status, c.name AS category, COALESCE((SELECT array_agg(t.name ORDER BY t.name) FROM item_tags i","calls":3601,"total_ms":390.84,"mean_ms":0.109,"stddev_ms":0.049,"rows":3601}]

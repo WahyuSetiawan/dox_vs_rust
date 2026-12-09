@@ -1,0 +1,19 @@
+{
+  "scenario": "detail",
+  "server": "dox",
+  "base_url": "http://127.0.0.1:18081",
+  "worker_count": 4,
+  "duration": "30s",
+  "target_rate": null,
+  "iterations": 3601,
+  "rps": 120.03,
+  "failed_rate_pct": 0,
+  "dropped_iterations": 0,
+  "avg_ms": 0.492,
+  "p50_ms": 0.477,
+  "p90_ms": 0.599,
+  "p95_ms": 0.651,
+  "p99_ms": 0.83,
+  "max_ms": 2.718,
+  "vus_max": 50
+}

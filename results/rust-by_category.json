@@ -9,11 +9,11 @@
   "rps": 120.03,
   "failed_rate_pct": 0,
   "dropped_iterations": 0,
-  "avg_ms": 0.552,
-  "p50_ms": 0.536,
-  "p90_ms": 0.643,
-  "p95_ms": 0.677,
-  "p99_ms": 0.807,
-  "max_ms": 3.348,
+  "avg_ms": 0.711,
+  "p50_ms": 0.572,
+  "p90_ms": 0.912,
+  "p95_ms": 1.604,
+  "p99_ms": 3.117,
+  "max_ms": 5.901,
   "vus_max": 50
 }

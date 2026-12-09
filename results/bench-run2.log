@@ -1,0 +1,148 @@
+
+  dox (dart) vs rust — postgres benchmark
+  ---------------------------------------
+  db:    scripts/db.sh init|start|seed|status|stop|reset
+  bench: scripts/bench.sh            (all scenarios, both servers)
+  one:   scripts/bench.sh read_by_id (single scenario)
+
+  dart   Dart SDK version: 3.14.1 (stable) (Mon
+  rust   rustc 1.99.1 (58cf8f9c3 2026-10-13) (built from a source tarball)
+  pg     postgres (PostgreSQL) 16.16
+  k6     k6 v2.4.0 (commit/devel, go1.27.4, linux/amd64)
+
+postgres already running on 127.0.0.1:5433
+postgres already running on 127.0.0.1:5433
+psql:/mnt/entertaiments/pekerjaan/dox_vs_rust/db/schema.sql:5: NOTICE:  table "item_tags" does not exist, skipping
+DROP TABLE
+psql:/mnt/entertaiments/pekerjaan/dox_vs_rust/db/schema.sql:6: NOTICE:  table "items" does not exist, skipping
+DROP TABLE
+psql:/mnt/entertaiments/pekerjaan/dox_vs_rust/db/schema.sql:7: NOTICE:  table "tags" does not exist, skipping
+DROP TABLE
+psql:/mnt/entertaiments/pekerjaan/dox_vs_rust/db/schema.sql:8: NOTICE:  table "categories" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+psql:/mnt/entertaiments/pekerjaan/dox_vs_rust/db/schema.sql:45: NOTICE:  extension "pg_trgm" already exists, skipping
+CREATE EXTENSION
+CREATE INDEX
+VACUUM
+VACUUM
+VACUUM
+VACUUM
+Timing is on.
+INSERT 0 40
+Time: 0.938 ms
+INSERT 0 500
+Time: 1.299 ms
+INSERT 0 200000
+Time: 5060.837 ms (00:05.061)
+INSERT 0 200000
+Time: 4615.631 ms (00:04.616)
+INSERT 0 200000
+Time: 5046.484 ms (00:05.046)
+VACUUM
+Time: 2.200 ms
+VACUUM
+Time: 107.952 ms
+VACUUM
+Time: 0.561 ms
+VACUUM
+Time: 96.830 ms
+ categories | tags | items  | item_tags 
+------------+------+--------+-----------
+         40 |  500 | 200000 |    400000
+(1 row)
+
+Time: 28.859 ms
+
+>> sanity: comparing /items/1 JSON from both servers
+   ok
+
+=== rust (http://127.0.0.1:18080) — workers=4 pool=16 duration=30s ===
+rust read_by_id   rps=  300.02 p50=  0.258ms p95=  1.157ms p99=  2.476ms fail=0% dropped=0
+rust list         rps=  150.02 p50=  0.838ms p95=  2.402ms p99=  3.884ms fail=0% dropped=0
+rust search       rps=   79.98 p50=  2.973ms p95=   7.74ms p99= 22.179ms fail=0% dropped=0
+rust detail       rps=  120.02 p50=  0.478ms p95=   1.48ms p99=  2.802ms fail=0% dropped=0
+rust by_category  rps=  120.03 p50=  0.572ms p95=  1.604ms p99=  3.117ms fail=0% dropped=0
+rust aggregate    rps=   10.02 p50= 26.352ms p95= 33.166ms p99= 37.021ms fail=0% dropped=0
+rust write        rps=      60 p50=   0.57ms p95=  1.181ms p99=  2.881ms fail=0% dropped=0
+rust mixed        rps=  250.02 p50=  0.428ms p95=  4.056ms p99= 26.961ms fail=0% dropped=0
+time="2026-12-09T12:55:21+07:00" level=warning msg="The test has generated metrics with 100950 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+time="2026-12-09T12:55:26+07:00" level=warning msg="The test has generated metrics with 201642 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+time="2026-12-09T12:55:38+07:00" level=warning msg="The test has generated metrics with 400353 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+time="2026-12-09T12:56:07+07:00" level=warning msg="The test has generated metrics with 800772 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+rust stress       rps= 3427.77 p50= 24.989ms p95= 57.536ms p99=131.176ms fail=0% dropped=0
+
+=== dox (http://127.0.0.1:18081) — workers=4 pool=16 duration=30s ===
+dox  read_by_id   rps=  300.03 p50=  0.274ms p95=  1.266ms p99=  2.577ms fail=0% dropped=0
+dox  list         rps=  150.02 p50=  0.796ms p95=  2.508ms p99=  3.955ms fail=0% dropped=0
+dox  search       rps=   80.02 p50=   3.64ms p95=  8.223ms p99= 21.704ms fail=0% dropped=0
+dox  detail       rps=  120.03 p50=  0.471ms p95=  1.429ms p99=  2.916ms fail=0% dropped=0
+dox  by_category  rps=  120.03 p50=  0.526ms p95=  1.794ms p99=  2.997ms fail=0% dropped=0
+dox  aggregate    rps=      10 p50= 27.401ms p95= 34.538ms p99= 36.534ms fail=0% dropped=0
+dox  write        rps=      60 p50=  0.621ms p95=  1.731ms p99=  2.797ms fail=0% dropped=0
+dox  mixed        rps=     250 p50=  0.429ms p95=  4.876ms p99= 27.338ms fail=0% dropped=0
+time="2026-12-09T13:00:24+07:00" level=warning msg="The test has generated metrics with 101310 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+time="2026-12-09T13:00:30+07:00" level=warning msg="The test has generated metrics with 200211 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+time="2026-12-09T13:00:46+07:00" level=warning msg="The test has generated metrics with 400821 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+dox  stress       rps= 2721.14 p50=  6.859ms p95=170.021ms p99=262.644ms fail=0% dropped=0
+# Dox (Dart) vs Rust — Postgres query benchmark
+
+Generated: 2026-12-09T13:01:20+07:00  
+Host: 16 vCPU · Linux 6.18.56  
+Workers/isolates: 4 · pool: 16 connections per server  
+Scenario duration: 30s per endpoint  
+
+Toolchain: Dart SDK version: 3.14.1 (stable) (Mon Nov 30 19:11:24 2026 +0000) on "linux_x64" · rustc 1.99.1 (58cf8f9c3 2026-10-13) (built from a source tarball) · psql (PostgreSQL) 16.16
+
+Both servers: same schema, same 200 000 rows, same SQL, same pool size,
+same worker count, one server running at a time. Dox is AOT-compiled
+(`dart build cli`), Rust is `cargo build --release`.
+
+## HTTP end-to-end (k6, constant arrival rate)
+
+| scenario | Rust rps | Dox rps | rps dox/rust | Rust p50 | Dox p50 | p50 dox/rust | Rust p95 | Dox p95 | Rust p99 | Dox p99 | fail r/d |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| read_by_id | 300.02 | 300.03 | 1.00x | 0.26 ms | 0.27 ms | 1.06x | 1.16 ms | 1.27 ms | 2.48 ms | 2.58 ms | 0% / 0% |
+| list | 150.02 | 150.02 | 1.00x | 0.84 ms | 0.80 ms | 0.95x | 2.40 ms | 2.51 ms | 3.88 ms | 3.96 ms | 0% / 0% |
+| search | 79.98 | 80.02 | 1.00x | 2.97 ms | 3.64 ms | 1.22x | 7.74 ms | 8.22 ms | 22.18 ms | 21.70 ms | 0% / 0% |
+| detail | 120.02 | 120.03 | 1.00x | 0.48 ms | 0.47 ms | 0.99x | 1.48 ms | 1.43 ms | 2.80 ms | 2.92 ms | 0% / 0% |
+| by_category | 120.03 | 120.03 | 1.00x | 0.57 ms | 0.53 ms | 0.92x | 1.60 ms | 1.79 ms | 3.12 ms | 3.00 ms | 0% / 0% |
+| aggregate | 10.02 | 10.00 | 1.00x | 26.35 ms | 27.40 ms | 1.04x | 33.17 ms | 34.54 ms | 37.02 ms | 36.53 ms | 0% / 0% |
+| write | 60.00 | 60.00 | 1.00x | 0.57 ms | 0.62 ms | 1.09x | 1.18 ms | 1.73 ms | 2.88 ms | 2.80 ms | 0% / 0% |
+| mixed | 250.02 | 250.00 | 1.00x | 0.43 ms | 0.43 ms | 1.00x | 4.06 ms | 4.88 ms | 26.96 ms | 27.34 ms | 0% / 0% |
+| stress | 3427.77 | 2721.14 | 0.79x | 24.99 ms | 6.86 ms | 0.27x | 57.54 ms | 170.02 ms | 131.18 ms | 262.64 ms | 0% / 0% |
+
+## Database side (pg_stat_statements, per scenario run)
+
+Mean execution time of the most-called statement in each run — this is
+the time Postgres spent on the query itself, without HTTP/Dart/Rust overhead.
+
+| scenario | Rust mean | Dox mean | mean dox/rust | Rust calls | Dox calls | statement (Rust) |
+|---|---:|---:|---:|---:|---:|---|
+| read_by_id | 0.02 ms | 0.02 ms | 0.85x | 9001 | 9001 | `SELECT id, category_id, title, slug, score, views, status FROM items WHE` |
+| list | 0.45 ms | 0.44 ms | 0.98x | 4501 | 4501 | `SELECT id, category_id, title, slug, score, views, status FROM items ORD` |
+| search | 3.25 ms | 3.82 ms | 1.18x | 2401 | 2401 | `SELECT id, category_id, title, slug, score, views, status FROM items WHE` |
+| detail | 0.11 ms | 0.10 ms | 0.91x | 3601 | 3601 | `SELECT i.id, i.category_id, i.title, i.slug, i.score, i.views, i.status,` |
+| by_category | 0.08 ms | 0.07 ms | 0.89x | 3601 | 3601 | `SELECT id, category_id, title, slug, score, views, status FROM items WHE` |
+| aggregate | 27.30 ms | 28.11 ms | 1.03x | 301 | 300 | `SELECT i.category_id, c.name AS category, count(*) AS total, avg(i.score` |
+| write | 0.12 ms | 0.11 ms | 0.88x | 1800 | 1800 | `INSERT INTO items (category_id, title, slug, body, score, status) VALUES` |
+| mixed | 0.02 ms | 0.02 ms | 1.00x | 2978 | 2935 | `SELECT id, category_id, title, slug, score, views, status FROM items WHE` |
+| stress | 0.01 ms | 0.01 ms | 0.93x | 82131 | 65191 | `SELECT id, category_id, title, slug, score, views, status FROM items WHE` |
+
+## How to read the ratios
+
+- **Latency ratio** below 1.00x means Dox was faster, above 1.00x means Rust was faster.
+- Layer split: compare the HTTP table with the database table. If the DB means are
+  close but the HTTP p50s differ, the gap is in the framework/runtime, not in Postgres.
+- `rps` is the delivered rate of a constant-arrival-rate test. If `dropped` was
+  non-zero (see the per-run JSON), raise `MAX_VUS` or lower the target rate.
+
+
+per-run JSON: results/<server>-<scenario>.json
+db snapshots: results/pg-<server>-<scenario>.json
+report:       results/comparison.md

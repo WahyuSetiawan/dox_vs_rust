@@ -1,1 +1,1 @@
-[{"query":"SELECT id, category_id, title, slug, score, views, status FROM items WHERE title ILIKE '%' || $1 || '%' ORDER BY id LIMIT $2","calls":2400,"total_ms":8628.41,"mean_ms":3.595,"stddev_ms":2.605,"rows":48000}]
+[{"query":"SELECT id, category_id, title, slug, score, views, status FROM items WHERE title ILIKE '%' || $1 || '%' ORDER BY id LIMIT $2","calls":2401,"total_ms":9180.46,"mean_ms":3.824,"stddev_ms":2.968,"rows":48020}]

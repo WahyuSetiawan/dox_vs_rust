@@ -1,1 +1,1 @@
-[{"query":"SELECT id, category_id, title, slug, score, views, status FROM items ORDER BY id LIMIT $1 OFFSET $2","calls":4500,"total_ms":1761.74,"mean_ms":0.391,"stddev_ms":0.248,"rows":120090}]
+[{"query":"SELECT id, category_id, title, slug, score, views, status FROM items ORDER BY id LIMIT $1 OFFSET $2","calls":4501,"total_ms":1986.70,"mean_ms":0.441,"stddev_ms":0.335,"rows":122300}]
