@@ -1,0 +1,2 @@
+{"timestamp":"2026-12-09T12:43:46.931742","status":"info","message":"Server started at http://[::]:18081 with 4 isolate (NativeHttpServer)","logger":{"name":"dox_api"},"source":"server"}
+{"timestamp":"2026-12-09T12:44:48.110302","status":"info","message":"SIGTERM: stopping, open requests can finish","logger":{"name":"dox_api"},"source":"server"}

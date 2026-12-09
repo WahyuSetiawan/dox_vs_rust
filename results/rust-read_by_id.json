@@ -1,0 +1,19 @@
+{
+  "scenario": "read_by_id",
+  "server": "rust",
+  "base_url": "http://127.0.0.1:18080",
+  "worker_count": 4,
+  "duration": "30s",
+  "target_rate": null,
+  "iterations": 9001,
+  "rps": 300.02,
+  "failed_rate_pct": 0,
+  "dropped_iterations": 0,
+  "avg_ms": 0.275,
+  "p50_ms": 0.253,
+  "p90_ms": 0.323,
+  "p95_ms": 0.399,
+  "p99_ms": 0.652,
+  "max_ms": 5.796,
+  "vus_max": 50
+}

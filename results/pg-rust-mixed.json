@@ -1,0 +1,7 @@
+[{"query":"SELECT id, category_id, title, slug, score, views, status FROM items WHERE id = $1","calls":3055,"total_ms":49.72,"mean_ms":0.016,"stddev_ms":0.004,"rows":3055}, 
+ {"query":"SELECT id, category_id, title, slug, score, views, status FROM items ORDER BY id LIMIT $1 OFFSET $2","calls":1474,"total_ms":600.00,"mean_ms":0.407,"stddev_ms":0.246,"rows":29480}, 
+ {"query":"SELECT i.id, i.category_id, i.title, i.slug, i.score, i.views, i.status, c.name AS category, COALESCE((SELECT array_agg(t.name ORDER BY t.name) FROM item_tags i","calls":1116,"total_ms":107.34,"mean_ms":0.096,"stddev_ms":0.017,"rows":1116}, 
+ {"query":"SELECT id, category_id, title, slug, score, views, status FROM items WHERE category_id = $1 ORDER BY created_at DESC LIMIT $2","calls":778,"total_ms":54.96,"mean_ms":0.071,"stddev_ms":0.013,"rows":38900}, 
+ {"query":"SELECT id, category_id, title, slug, score, views, status FROM items WHERE title ILIKE '%' || $1 || '%' ORDER BY id LIMIT $2","calls":752,"total_ms":2893.84,"mean_ms":3.848,"stddev_ms":3.190,"rows":15040}, 
+ {"query":"INSERT INTO items (category_id, title, slug, body, score, status) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id","calls":200,"total_ms":19.25,"mean_ms":0.096,"stddev_ms":0.019,"rows":200}, 
+ {"query":"SELECT i.category_id, c.name AS category, count(*) AS total, avg(i.score)::float8 AS avg_score, sum(i.views)::bigint AS total_views FROM items i JOIN categories","calls":126,"total_ms":3282.48,"mean_ms":26.051,"stddev_ms":0.855,"rows":2520}]

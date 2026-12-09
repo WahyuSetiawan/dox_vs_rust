@@ -3,11 +3,6 @@
 .pgsock/
 .pgdata.log
 
-# benchmark output
-results/*.json
-results/*.log
-results/*.md
-
 # rust
 rust-api/target/
 

@@ -1,0 +1,19 @@
+{
+  "scenario": "stress",
+  "server": "rust",
+  "base_url": "http://127.0.0.1:18080",
+  "worker_count": 4,
+  "duration": "30s",
+  "target_rate": null,
+  "iterations": 208087,
+  "rps": 3467.65,
+  "failed_rate_pct": 0,
+  "dropped_iterations": 0,
+  "avg_ms": 27.588,
+  "p50_ms": 25.411,
+  "p90_ms": 44.625,
+  "p95_ms": 53.966,
+  "p99_ms": 129.212,
+  "max_ms": 410.215,
+  "vus_max": 128
+}

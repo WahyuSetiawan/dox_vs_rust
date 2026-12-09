@@ -1,0 +1,1 @@
+[{"query":"INSERT INTO items (category_id, title, slug, body, score, status) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id","calls":1801,"total_ms":194.37,"mean_ms":0.108,"stddev_ms":0.033,"rows":1801}]
